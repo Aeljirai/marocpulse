@@ -1,0 +1,29 @@
+services:
+  airflow:
+    build: ./docker
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      GOOGLE_CLOUD_PROJECT: ${GCP_PROJECT}
+      GOOGLE_APPLICATION_CREDENTIALS: /gcloud/adc.json
+      DBT_PROFILES_DIR: /opt/marocpulse/docker
+      DBT_TARGET_PATH: /tmp/dbt/target
+      DBT_LOG_PATH: /tmp/dbt/logs
+    volumes:
+      - airflow_data:/opt/airflow
+      - ./rag:/opt/marocpulse/rag
+      - ./dags:/opt/airflow/dags
+      - ./ingestion:/opt/marocpulse/ingestion
+      - ./dbt:/opt/marocpulse/dbt
+      - ./docker:/opt/marocpulse/docker
+      - type: bind
+        source: ${APPDATA}/gcloud/application_default_credentials.json
+        target: /gcloud/adc.json
+        read_only: true
+
+volumes:
+  airflow_data:

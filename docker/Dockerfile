@@ -1,0 +1,5 @@
+FROM apache/airflow:3.4.1-python3.12
+
+COPY requirements.txt /tmp/requirements.txt
+RUN python -m venv /home/airflow/pipeline \
+ && PIP_USER=false /home/airflow/pipeline/bin/pip install --no-cache-dir -r /tmp/requirements.txt

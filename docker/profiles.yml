@@ -1,0 +1,10 @@
+marocpulse:
+  target: docker
+  outputs:
+    docker:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT') }}"
+      dataset: staging
+      location: "{{ env_var('GCP_REGION') }}"
+      threads: 4

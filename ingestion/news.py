@@ -10,7 +10,7 @@ from google.cloud import storage
 
 FEEDS = {
     "medias24": "https://medias24.com/feed/",
-    "ecoactu": "https://www.ecoactu.ma/feed/",
+    "hespress": "https://fr.hespress.com/economie/feed",
 }
 HEADERS = {"User-Agent": "MarocPulse/1.0 (educational project)"}
 
