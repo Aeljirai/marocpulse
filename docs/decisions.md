@@ -1,21 +1,21 @@
-# Décisions techniques
+# Technical decisions
 
-## Airflow en local plutôt que Cloud Composer
-Composer est facturé en continu, même sans DAG en cours. Docker Compose exécute les mêmes DAGs sans coût. Contrepartie : la machine doit être allumée.
+## Local Airflow instead of Cloud Composer
+Composer is billed continuously, even when no DAG is running. Docker Compose runs the same DAGs at no cost. The trade-off: the machine has to be on.
 
-## Pinecone plutôt que BigQuery Vector Search
-Les deux étaient acceptés. BigQuery aurait évité un service et une clé supplémentaires.
+## Pinecone instead of BigQuery Vector Search
+Both were allowed. BigQuery would have avoided one more service and one more key.
 
-Raison du choix : À COMPLÉTER
+Reason for the choice: TO COMPLETE
 
-## Date issue de la réponse, pas de la requête
-Le week-end, l'API de change renvoie le dernier cours publié. Les fichiers sont donc rangés selon la date contenue dans la réponse. Utiliser la date demandée aurait enregistré le cours du jeudi comme celui du samedi.
+## Date taken from the response, not from the request
+On weekends, the exchange rate API returns the latest published rate. Files are therefore stored under the date found in the response. Using the requested date would have saved Thursday's rate as Saturday's.
 
-## Moyenne mobile sur 7 jours calendaires
-La fenêtre utilise `RANGE` sur les dates et non `ROWS`. Avec `ROWS`, sept lignes couvriraient plus d'une semaine, car il n'y a pas de cours le week-end.
+## 7-day moving average on calendar days
+The window uses `RANGE` on dates rather than `ROWS`. With `ROWS`, seven rows would span more than a week, because there are no rates on weekends.
 
-## Remplacement d'EcoActu par Hespress
-Le 27 décembre 2026, le flux d'EcoActu a commencé à renvoyer une erreur 401. La source a été remplacée plutôt que de contourner le refus. Les articles déjà collectés sont conservés.
+## EcoActu replaced by Hespress
+On 27 December 2026, the EcoActu feed started returning a 401 error. The source was replaced rather than working around the refusal. Articles already collected were kept.
 
-## Sécurité de l'agent dans le code, pas seulement dans le prompt
-Un modèle peut ignorer une consigne. `query_sql` fait donc analyser chaque requête par BigQuery avant de l'exécuter, et refuse tout ce qui n'est pas un `SELECT` sur les tables autorisées.
+## Agent safety in code, not only in the prompt
+A model can ignore an instruction. `query_sql` therefore has BigQuery analyse every query before running it, and refuses anything other than a `SELECT` on the allowed tables.

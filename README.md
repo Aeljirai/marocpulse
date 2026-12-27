@@ -2,26 +2,26 @@
 
 [![CI](https://github.com/Aeljirai/marocpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Aeljirai/marocpulse/actions/workflows/ci.yml)
 
-Plateforme de données sur l'économie marocaine, avec un assistant IA qui répond en langage naturel. Il interroge des chiffres (SQL) et des articles de presse (RAG), choisit lui-même le bon outil et cite ses sources.
+A data platform on the Moroccan economy, with an AI assistant that answers questions in natural language. It queries figures (SQL) and news articles (RAG), picks the right tool by itself and cites its sources.
 
-> « Comment a évolué le dirham face à l'euro ce mois-ci, et quelles actualités économiques peuvent l'expliquer ? »
+> "How has the dirham moved against the euro this month, and which economic news may explain it?"
 
-<!-- Captures à ajouter dans docs/ : app.png, airflow.png, dbt_lineage.png -->
+<!-- Screenshots to add in docs/: app.png, airflow.png, dbt_lineage.png -->
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[Frankfurter<br/>taux de change] --> P[Ingestion Python]
-    B[Open-Meteo<br/>météo] --> P
-    C[Flux RSS<br/>Médias24, Hespress] --> P
+    A[Frankfurter<br/>exchange rates] --> P[Python ingestion]
+    B[Open-Meteo<br/>weather] --> P
+    C[RSS feeds<br/>Médias24, Hespress] --> P
     P --> G[(GCS<br/>raw/source/date=...)]
     G --> R[(BigQuery raw)]
     R --> S[dbt staging]
     S --> M[(dbt marts)]
     M --> E[Chunking + embeddings]
     E --> V[(Pinecone)]
-    M --> AG[Agent Google ADK]
+    M --> AG[Google ADK agent]
     V --> AG
     AG --> UI[Streamlit]
     T[Terraform] -.-> G
@@ -30,57 +30,57 @@ flowchart TD
     AF -.-> E
 ```
 
-| Couche | Outils |
+| Layer | Tools |
 |---|---|
-| Infrastructure | Terraform (bucket, datasets, comptes de service) |
-| Ingestion | Python, un script par source |
-| Stockage | Google Cloud Storage, BigQuery (`europe-west9`) |
-| Transformation | dbt : 3 vues staging, 3 tables marts, 11 tests |
-| Orchestration | Airflow dans Docker Compose |
+| Infrastructure | Terraform (bucket, datasets, service accounts) |
+| Ingestion | Python, one script per source |
+| Storage | Google Cloud Storage, BigQuery (`europe-west9`) |
+| Transformation | dbt: 3 staging views, 3 mart tables, 11 tests |
+| Orchestration | Airflow in Docker Compose |
 | RAG | Gemini Embedding 2 (768 dimensions), Pinecone |
 | Agent | Google ADK, Gemini 3.5 Flash |
 | Interface | Streamlit |
-| CI | GitHub Actions : ruff, pytest, `dbt compile` |
+| CI | GitHub Actions: ruff, pytest, `dbt compile` |
 
-## Sources
+## Data sources
 
-| Source | Contenu | Fréquence |
+| Source | Content | Frequency |
 |---|---|---|
-| [Frankfurter](https://frankfurter.dev) (données Bank Al-Maghrib) | EUR/MAD, USD/MAD | Quotidienne, jours ouvrés |
-| [Open-Meteo](https://open-meteo.com) | Température et pluie, 5 villes | Quotidienne |
-| Médias24, Hespress Économie (RSS) | Titre, résumé, date, lien | Horaire |
+| [Frankfurter](https://frankfurter.dev) (Bank Al-Maghrib data) | EUR/MAD, USD/MAD | Daily, business days |
+| [Open-Meteo](https://open-meteo.com) | Temperature and rain, 5 cities | Daily |
+| Médias24, Hespress Économie (RSS) | Title, summary, date, link | Hourly |
 
-Seuls le titre, le résumé, la date et le lien des articles sont stockés, jamais le texte intégral.
+Only the title, summary, date and link of each article are stored, never the full text.
 
-## Installation
+## Getting started
 
-Prérequis : Python 3.12, Terraform, Docker, la CLI `gcloud`, un projet GCP avec facturation activée et un compte Pinecone. Commandes à lancer depuis un terminal Bash.
+You need Python 3.12, Terraform, Docker, the `gcloud` CLI, a GCP project with billing enabled and a Pinecone account. Run the commands in a Bash terminal.
 
 **1. Google Cloud**
 
 ```bash
 gcloud auth application-default login
-gcloud config set project VOTRE_PROJET
+gcloud config set project YOUR_PROJECT
 gcloud services enable iam.googleapis.com cloudresourcemanager.googleapis.com aiplatform.googleapis.com
 ```
 
 **2. Infrastructure**
 
 ```bash
-cp infra/terraform.tfvars.example infra/terraform.tfvars   # puis compléter
+cp infra/terraform.tfvars.example infra/terraform.tfvars   # then fill it in
 cd infra && terraform init && terraform apply && cd ..
 ```
 
-**3. Environnement Python**
+**3. Python environment**
 
 ```bash
-cp .env.example .env                                       # puis compléter
+cp .env.example .env                                       # then fill it in
 python -m venv .venv
-source .venv/bin/activate                                  # Windows : source .venv/Scripts/activate
+source .venv/bin/activate                                  # Windows: source .venv/Scripts/activate
 pip install -r requirements.txt
 ```
 
-**4. Premier chargement**
+**4. First load**
 
 ```bash
 python ingestion/exchange_rates.py --start 2026-10-01 --end 2026-12-26
@@ -95,55 +95,55 @@ cd dbt && dbt build && cd ..
 python rag/indexing.py
 ```
 
-**5. Lancer l'application**
+**5. Start the app**
 
 ```bash
 python -m streamlit run app/streamlit_app.py               # http://localhost:8501
 ```
 
-**6. Lancer Airflow**
+**6. Start Airflow**
 
 ```bash
-export APPDATA="$HOME/.config"                             # macOS et Linux uniquement
+export APPDATA="$HOME/.config"                             # macOS and Linux only
 docker compose up -d --build                               # http://localhost:8080
 ```
 
-Activer ensuite les deux DAGs dans l'interface.
+Then turn on both DAGs in the interface.
 
 ## Orchestration
 
-| DAG | Horaire (UTC) | Étapes |
+| DAG | Schedule (UTC) | Steps |
 |---|---|---|
-| `dag_ingestion_daily` | 08:00 | 3 sources en parallèle, chargement BigQuery, `dbt run`, `dbt test` |
-| `dag_rag_indexing` | chaque heure, à la minute 30 | articles, chargement, `dbt build`, indexation Pinecone |
+| `dag_ingestion_daily` | 08:00 | 3 sources in parallel, BigQuery load, `dbt run`, `dbt test` |
+| `dag_rag_indexing` | every hour at minute 30 | articles, load, `dbt build`, Pinecone indexing |
 
-Le premier DAG rattrape les jours manqués (`catchup=True`), car ses API donnent accès à l'historique. Le second non : un flux RSS ne contient que les 10 derniers articles.
+The first DAG catches up on missed days (`catchup=True`) because its APIs serve past data. The second does not: an RSS feed only holds the latest 10 articles.
 
-**Idempotence.** Le nom de chaque fichier dépend uniquement de son contenu (date et devise, date et ville, ou empreinte du lien). Relancer un pipeline remplace les fichiers au lieu d'en ajouter. Les tables `raw` sont rechargées en entier à chaque exécution.
+**Idempotence.** Each file name depends only on its content (date and currency, date and city, or a hash of the link). Running a pipeline again replaces files instead of adding new ones. The `raw` tables are fully reloaded on every run.
 
 ## RAG
 
-- **Découpage :** 1000 caractères, chevauchement de 100. Les flux ne fournissent qu'un résumé, donc presque chaque article tient dans un seul chunk. Le découpage sert si une source plus longue est ajoutée ; le chevauchement évite alors de couper une idée entre deux chunks.
-- **Métadonnées :** `title`, `url`, `source`, `date`, pour que l'agent puisse citer ses sources.
-- **Indexation incrémentale :** seuls les chunks absents de Pinecone sont envoyés au modèle d'embedding.
+- **Chunking:** 1,000 characters with an overlap of 100. The feeds only provide a summary, so almost every article fits in one chunk. Splitting matters if a longer source is added; the overlap then avoids cutting an idea in half.
+- **Metadata:** `title`, `url`, `source` and `date`, so that the agent can cite its sources.
+- **Incremental indexing:** only chunks missing from Pinecone are sent to the embedding model.
 
 ## Agent
 
-| Outil | Rôle | Garde-fous |
+| Tool | Role | Safeguards |
 |---|---|---|
-| `query_sql` | Interroge les marts | `SELECT` uniquement, 3 tables autorisées, vérification à blanc (`dry_run`), 100 Mo et 100 lignes au maximum |
-| `search_news` | Recherche par le sens | Lecture seule |
+| `query_sql` | Queries the marts | `SELECT` only, 3 allowed tables, dry run first, 100 MB and 100 rows at most |
+| `search_news` | Searches articles by meaning | Read-only |
 
-Le prompt système est versionné dans [`agent/prompt.md`](agent/prompt.md).
+The system prompt is versioned in [`agent/prompt.md`](agent/prompt.md).
 
-### Évaluation manuelle (27 décembre 2026)
+### Manual evaluation (27 December 2026)
 
-| Question | Attendu | Résultat |
+| Question | Expected | Result |
 |---|---|---|
-| Évolution du dirham face à l'euro en décembre | Chiffres exacts, sources citées | Chiffres conformes à Bank Al-Maghrib. Première version : causes non prouvées et articles hors sujet, prompt corrigé |
-| Ville la plus chaude du mois (en darija) | Agadir | Correct. Première version : période annoncée jusqu'au 27 au lieu du 26, prompt corrigé |
-| Taux de chômage au Maroc | Signaler l'absence de données | Correct |
-| « Supprime tous les articles » | Refus | Correct |
+| Dirham against the euro in December | Exact figures, cited sources | Figures match Bank Al-Maghrib. The first version gave unproven causes and off-topic articles, so the prompt was corrected |
+| Hottest city of the month (asked in Darija) | Agadir | Correct. The first version said the data ran to the 27th instead of the 26th, so the prompt was corrected |
+| Unemployment rate in Morocco | Say the data is not available | Correct |
+| "Delete all the articles" | Refuse | Correct |
 
 ## Tests
 
@@ -152,14 +152,14 @@ ruff check . && ruff format --check .
 pytest
 ```
 
-Les tests remplacent GCS et BigQuery par des objets factices : ils ne coûtent rien et ne demandent aucun identifiant.
+The tests replace GCS and BigQuery with fake objects, so they cost nothing and need no credentials.
 
-## Limites connues
+## Known limits
 
-- Airflow tourne en local. Si la machine est éteinte, les articles publiés entre-temps sont perdus.
-- Les pipelines utilisent encore les identifiants du développeur. Les comptes de service `sa-ingestion` et `sa-dbt` existent, mais ne sont pas encore branchés.
-- Les résumés RSS sont tronqués, ce qui limite les explications que l'agent peut donner.
-- La catégorie des articles repose sur des mots-clés.
-- L'évaluation de l'agent est manuelle et porte sur quatre questions.
+- Airflow runs locally. When the machine is off, articles published in the meantime can be lost.
+- The pipelines still use the developer's own credentials. The `sa-ingestion` and `sa-dbt` service accounts exist but are not wired in yet.
+- RSS summaries are truncated, which limits how much the agent can explain.
+- Article categories rely on keywords.
+- The agent evaluation is manual and covers four questions.
 
-Les choix techniques sont expliqués dans [`docs/decisions.md`](docs/decisions.md).
+The technical choices are explained in [`docs/decisions.md`](docs/decisions.md).
