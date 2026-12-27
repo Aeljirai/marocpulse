@@ -6,7 +6,7 @@ Composer is billed continuously, even when no DAG is running. Docker Compose run
 ## Pinecone instead of BigQuery Vector Search
 Both were allowed. BigQuery would have avoided one more service and one more key.
 
-Reason for the choice: TO COMPLETE
+Pinecone was chosen because it is well known and in demand on the job market, and this project was a good place to practise it. For a team already on BigQuery with this little data, BigQuery Vector Search would be the simpler option.
 
 ## Date taken from the response, not from the request
 On weekends, the exchange rate API returns the latest published rate. Files are therefore stored under the date found in the response. Using the requested date would have saved Thursday's rate as Saturday's.
