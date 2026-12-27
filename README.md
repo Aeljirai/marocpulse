@@ -6,7 +6,13 @@ A data platform on the Moroccan economy, with an AI assistant that answers quest
 
 > "How has the dirham moved against the euro this month, and which economic news may explain it?"
 
-<!-- Screenshots to add in docs/: app.png, airflow.png, dbt_lineage.png -->
+![The assistant answers a question on the dirham and cites its source](docs/app_assistant.png)
+
+| Exchange rates | Weather | News |
+|---|---|---|
+| ![Euro and dollar prices in dirhams](docs/app_dirham.png) | ![Temperature and rain in five cities](docs/app_weather.png) | ![Latest articles, filtered by topic](docs/app_news.png) |
+
+<!-- Still to add in docs/: airflow.png, dbt_lineage.png -->
 
 ## Architecture
 

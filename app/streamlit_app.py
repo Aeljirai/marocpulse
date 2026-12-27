@@ -146,14 +146,14 @@ def render_header() -> None:
       .tile {{ border-radius: 14px; padding: 16px 18px; font-size: .92rem; }}
       .tile-label {{ font-weight: 600; }}
       .tile-value {{ font-size: 1.75rem; font-weight: 700; line-height: 1.25; }}
-      .can {{ border-radius: 14px; padding: 16px 18px; min-height: 148px; }}
+      .can {{ border-radius: 14px; padding: 16px 18px; min-height: 166px; }}
       .stButton button {{ height: auto; min-height: 74px; }}
       .stButton button p {{ white-space: normal; text-align: left; }}
       .can b {{ display: block; font-size: 1.08rem; margin-bottom: 6px; }}
       .article {{ border-left: 5px solid; padding: 4px 0 4px 14px; margin-bottom: 16px; }}
-      .article a {{ color: #1B1F3B; font-weight: 600; font-size: 1.03rem; text-decoration: none; }}
+      .article a {{ color: inherit; font-weight: 600; font-size: 1.03rem; text-decoration: none; }}
       .article a:hover {{ text-decoration: underline; }}
-      .article div {{ color: #565C7D; font-size: .9rem; }}
+      .article div {{ color: inherit; opacity: .72; font-size: .9rem; }}
       @media (max-width: 760px) {{ .hero::after {{ display: none; }} .hero h1 {{ font-size: 2rem; }} }}
     </style>
     <div class="hero">
@@ -257,7 +257,7 @@ def render_rates(rates: pd.DataFrame) -> None:
         line = base.mark_line(color=color, strokeWidth=3).encode(
             y=alt.Y("rate_mad:Q", title="Dirhams", scale=scale)
         )
-        average = base.mark_line(color="#565C7D", strokeDash=[5, 4]).encode(
+        average = base.mark_line(color="#8A90B0", strokeDash=[5, 4]).encode(
             y=alt.Y("moving_avg_7d:Q", scale=scale)
         )
         with column:

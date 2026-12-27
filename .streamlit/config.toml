@@ -1,0 +1,8 @@
+[theme]
+base = "light"
+primaryColor = "#2F3CC9"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F3FD"
+textColor = "#1B1F3B"
+baseRadius = "0.75rem"
+font = "'Figtree':https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap, sans-serif"
