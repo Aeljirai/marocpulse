@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: fct_exchange_rates_daily
+    description: "Daily MAD exchange rates. A higher rate means a weaker dirham."
+    columns:
+      - name: rate_date
+        data_tests: [not_null]
+      - name: rate_mad
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["EUR", "USD"]
+
+  - name: fct_weather_daily
+    description: "Daily weather per Moroccan city."
+    columns:
+      - name: weather_date
+        data_tests: [not_null]
+      - name: city
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["casablanca", "rabat", "marrakech", "tanger", "agadir"]
+
+  - name: dim_articles
+    description: "Cleaned and categorized economic news."
+    columns:
+      - name: article_id
+        data_tests: [unique, not_null]
+      - name: url
+        data_tests: [not_null]
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  [
+                    "agriculture",
+                    "tourisme",
+                    "energie",
+                    "sante",
+                    "sport",
+                    "culture",
+                    "technologie",
+                    "environnement",
+                    "finance",
+                    "education",
+                    "politique",
+                    "autre",
+                  ]

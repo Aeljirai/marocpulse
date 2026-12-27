@@ -1,5 +1,6 @@
 import json
 import os
+import argparse
 
 import requests
 from dotenv import load_dotenv
@@ -46,11 +47,18 @@ def save_to_gcs(row: dict, bucket: storage.Bucket) -> None:
     bucket.blob(path).upload_from_string(json.dumps(row), content_type="application/json")
     print("Saved", path)
 
+def parse_args() -> argparse.Namespace:      # 👈 هنا
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start", required=True, help="YYYY-MM-DD")
+    parser.add_argument("--end", required=True, help="YYYY-MM-DD")
+    return parser.parse_args()
+
 
 if __name__ == "__main__":
+    args = parse_args()
     load_dotenv()
     bucket = storage.Client().bucket(os.environ["GCS_BUCKET"])
 
     for city in CITIES:
-        for row in fetch_weather(city, "2026-12-14", "2026-12-24"):
+        for row in fetch_weather(city, args.start, args.end):
             save_to_gcs(row, bucket)
