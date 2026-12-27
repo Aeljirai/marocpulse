@@ -30,7 +30,7 @@ def save_to_gcs(rate: dict, bucket: storage.Bucket) -> None:
     print("Saved", path)
 
 
-def parse_args() -> argparse.Namespace:      # 👈 هنا
+def parse_args() -> argparse.Namespace:  # 👈 هنا
     parser = argparse.ArgumentParser()
     parser.add_argument("--start", required=True, help="YYYY-MM-DD")
     parser.add_argument("--end", required=True, help="YYYY-MM-DD")

@@ -1,6 +1,6 @@
+import argparse
 import json
 import os
-import argparse
 
 import requests
 from dotenv import load_dotenv
@@ -32,13 +32,15 @@ def fetch_weather(city: str, start: str, end: str) -> list[dict]:
 
     rows = []
     for i, day in enumerate(daily["time"]):
-        rows.append({
-            "date": day,
-            "city": city,
-            "temp_max": daily["temperature_2m_max"][i],
-            "temp_min": daily["temperature_2m_min"][i],
-            "precipitation": daily["precipitation_sum"][i],
-        })
+        rows.append(
+            {
+                "date": day,
+                "city": city,
+                "temp_max": daily["temperature_2m_max"][i],
+                "temp_min": daily["temperature_2m_min"][i],
+                "precipitation": daily["precipitation_sum"][i],
+            }
+        )
     return rows
 
 
@@ -47,7 +49,8 @@ def save_to_gcs(row: dict, bucket: storage.Bucket) -> None:
     bucket.blob(path).upload_from_string(json.dumps(row), content_type="application/json")
     print("Saved", path)
 
-def parse_args() -> argparse.Namespace:      # 👈 هنا
+
+def parse_args() -> argparse.Namespace:  # 👈 هنا
     parser = argparse.ArgumentParser()
     parser.add_argument("--start", required=True, help="YYYY-MM-DD")
     parser.add_argument("--end", required=True, help="YYYY-MM-DD")

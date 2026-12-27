@@ -6,6 +6,8 @@ from google import genai
 from pinecone import Pinecone
 
 from rag.indexing import INDEX_NAME, embed
+
+
 def search_news(question: str, top_k: int = 5) -> list[dict]:
     """Search Moroccan economic news by meaning.
 

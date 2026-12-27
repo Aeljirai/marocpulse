@@ -8,3 +8,12 @@ marocpulse:
       dataset: staging
       location: "{{ env_var('GCP_REGION') }}"
       threads: 4
+    # Used by GitHub Actions: compiles the SQL without connecting to BigQuery.
+    ci:
+      type: bigquery
+      method: oauth-secrets
+      token: not-a-real-token
+      project: ci
+      dataset: staging
+      location: europe-west9
+      threads: 4

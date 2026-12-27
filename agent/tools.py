@@ -23,9 +23,7 @@ def query_sql(sql: str) -> dict:
     Returns:
         A dict with "rows" on success, or "error" with the reason.
     """
-    client = bigquery.Client(
-        project=os.environ["GCP_PROJECT"], location=os.environ["GCP_REGION"]
-    )
+    client = bigquery.Client(project=os.environ["GCP_PROJECT"], location=os.environ["GCP_REGION"])
     try:
         check = client.query(sql, job_config=bigquery.QueryJobConfig(dry_run=True))
         if check.statement_type != "SELECT":

@@ -22,14 +22,16 @@ def fetch_articles(source: str) -> list[dict]:
 
     articles = []
     for entry in feed.entries:
-        articles.append({
-            "article_id": hashlib.sha256(entry.link.encode()).hexdigest()[:16],
-            "source": source,
-            "title": entry.title,
-            "link": entry.link,
-            "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", entry.published_parsed),
-            "summary": entry.summary,
-        })
+        articles.append(
+            {
+                "article_id": hashlib.sha256(entry.link.encode()).hexdigest()[:16],
+                "source": source,
+                "title": entry.title,
+                "link": entry.link,
+                "published_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", entry.published_parsed),
+                "summary": entry.summary,
+            }
+        )
     return articles
 
 
