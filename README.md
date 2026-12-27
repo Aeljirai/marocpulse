@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Aeljirai/marocpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/Aeljirai/marocpulse/actions/workflows/ci.yml)
 
+![Raw data flows from three sources through GCS, BigQuery and dbt to the AI agent, which answers a question with figures and a source](docs/marocpulse.gif)
+
 A data platform on the Moroccan economy, with an AI assistant that answers questions in natural language. It queries figures (SQL) and news articles (RAG), picks the right tool by itself and cites its sources.
 
 > "How has the dirham moved against the euro this month, and which economic news may explain it?"
